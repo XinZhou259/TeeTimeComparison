@@ -1,0 +1,12 @@
+{
+    "configurations": [
+      {
+        "name": "Flutter Web",
+        "request": "launch",
+        "type": "dart",
+        "program": "lib/main.dart", // Path to your main Flutter file
+        "args": ["--web-port", "12345"]  // Specify your desired port here
+      }
+    ]
+  }
+  
