@@ -17,11 +17,12 @@ class _HomePageState extends State<HomePage> {
   CourseManage courseManage = CourseManage();
   List<Course> courseList = [];
   List<String> courseNames = [];
-  double paddingSize = 5;
-  int courseCount = 2;
 
-  List<String?> coursesSelectionValue = [null, null, null, null, null, null];
-  List<String>? selectedCourseNames;
+  int courseCount = 2;
+  List<int> courseCountDropdown = [2];
+
+  List<String?> selectedCourse = [null, null];
+
   DateTime? selectedDate;
 
   Map<String, TimeOfDay?> timePeriod = {
@@ -42,9 +43,21 @@ class _HomePageState extends State<HomePage> {
   Future<void> loadCourseNames() async {
     courseList = await courseManage.getCourse();
     courseNames = courseManage.getCourseNames(courseList);
+    updateCourseCountDropdown();
     setState(() {
       log(courseNames.toString());
+      log(courseCountDropdown.toString());
     });
+  }
+
+  void updateCourseCountDropdown() {
+    int numOfCourses = courseNames.length;
+    courseCountDropdown = List.generate(
+      numOfCourses -
+          1, // number of items will be generated, if there are 5 courses, it will generate four options : 2,3,4,5
+      (index) =>
+          index + 2, // Start from 2 up to the number of available courses
+    );
   }
 
   @override
@@ -70,7 +83,7 @@ class _HomePageState extends State<HomePage> {
             Container(
               child: courseCountSelectionRow(),
             ),
-            //Course selection rows            
+            //Course selection rows
             buildCourseList(),
 
             Row(children: [
@@ -160,13 +173,12 @@ class _HomePageState extends State<HomePage> {
   }
 
   void navigateToResults() {
-    List<String> selectedCourseNames = setCourseNamesForResultPage();
+    //List<String> selectedCourseNames = setCourseNamesForResultPage();
 
-    if (selectedCourseNames.length == courseCount &&
+    if (!selectedCourse.contains(null) &&
         selectedDate != null &&
         timePeriod['fromTime'] != null &&
-        timePeriod['toTime'] != null &&
-        selectedCourseNames.isNotEmpty) {
+        timePeriod['toTime'] != null) {
       Navigator.push(
           context,
           MaterialPageRoute(
@@ -174,11 +186,11 @@ class _HomePageState extends State<HomePage> {
               selectedDate: selectedDate!,
               startTime: timePeriod['fromTime']!,
               endTime: timePeriod['toTime']!,
-              courseList: getCourseListForResultPage(selectedCourseNames),
+              courseList: getCourseListForResultPage(selectedCourse),
             ),
           ));
     }
-    if (selectedCourseNames.length != courseCount) {
+    if (selectedCourse.contains(null)) {
       showAlertDialog("Course", context);
     } else if (selectedDate == null) {
       showAlertDialog("Date", context);
@@ -186,25 +198,16 @@ class _HomePageState extends State<HomePage> {
       showAlertDialog("From Time", context);
     } else if (timePeriod['toTime'] == null) {
       showAlertDialog("To Time", context);
-    } else if (selectedCourseNames.isEmpty) {
-      showAlertDialog("Course", context);
     }
   }
 
-  List<Course> getCourseListForResultPage(List<String> coursesSelectionValue) {
+  List<Course> getCourseListForResultPage(List<String?> selectedCourses) {
     List<Course> courseListForResultPage = [];
-    for (var courseName in coursesSelectionValue) {
-      Course course = courseManage.getCourseByName(courseName, courseList);
+    for (var courseName in selectedCourses) {
+      Course course = courseManage.getCourseByName(courseName!, courseList);
       courseListForResultPage.add(course);
     }
     return courseListForResultPage;
-  }
-
-  List<String> setCourseNamesForResultPage() {
-    return coursesSelectionValue
-        .where((item) => item != null)
-        .cast<String>()
-        .toList();
   }
 
   Future<dynamic> showAlertDialog(
@@ -310,7 +313,7 @@ class _HomePageState extends State<HomePage> {
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
-          value: coursesSelectionValue[index],
+          value: selectedCourse[index],
           hint: const Text('Select a course'),
           items: courseNames.map<DropdownMenuItem<String>>((String value) {
             return DropdownMenuItem<String>(
@@ -319,7 +322,7 @@ class _HomePageState extends State<HomePage> {
             );
           }).toList(),
           onChanged: (String? newValue) {
-            coursesSelectionValue[index] = newValue!;
+            selectedCourse[index] = newValue!;
             setState(() {});
           },
         ),
@@ -327,88 +330,11 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  /* List<Widget> courseSelectionRowsWithTwoItems(int courseCount) {
-    List<Widget> courseSelectionRows = [];
-
-    for (int i = 0; i < courseCount; i++) {
-      Row twoItemsRow = Row(
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(
-                left: 10,
-                right: 50,
-                bottom: 20), // Add padding to the right of the first item
-            child: courseNameRow(i),
-          ),
-          ++i < courseCount
-              ? Padding(
-                  padding: const EdgeInsets.only(
-                      left: 10,
-                      right: 50,
-                      bottom: 20), // Add padding to the right of the first item
-                  child: courseNameRow(i),
-                )
-              : Container(),
-        ],
-      );
-      courseSelectionRows.add(twoItemsRow);
-    }
-    return courseSelectionRows;
-  }
-
-  Widget courseNameRow(int index) {
-    //set the course selection row, includes course number and course selection dropdown including course names
-    int courseIndex = index + 1;
-    return Padding(
-        padding: EdgeInsets.all(paddingSize),
-        child: Row(
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(right: 20.0),
-              child: Text(
-                "Course " + courseIndex.toString(),
-                style: TextStyle(fontSize: 18),
-              ), //Course number identifier
-            ),
-            Container(
-              //course selection dropdown
-              width: 300, // Set the desired width
-              height: 30, // Set the desired height
-              padding: EdgeInsets.symmetric(horizontal: paddingSize),
-              decoration: BoxDecoration(
-                border: Border.all(color: Colors.black),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  value: coursesSelectionValue[index],
-                  hint: const Text('Select a course'),
-                  items:
-                      courseNames.map<DropdownMenuItem<String>>((String value) {
-                    return DropdownMenuItem<String>(
-                      value: value,
-                      child: Text(value),
-                    );
-                  }).toList(),
-                  onChanged: (String? newValue) {
-                    coursesSelectionValue[index] = newValue!;
-                    log(index.toString());
-                    log(coursesSelectionValue[index]!);
-
-                    setState(() {});
-                  },
-                ),
-              ),
-            ),
-          ],
-        ));
-  }
- */
   DropdownButton<int> setCourseCount() {
     //set the number of courses to compare, default is 2, max is 6, user can change it from dropdown
     return DropdownButton<int>(
       value: courseCount,
-      items: [2, 3, 4, 5, 6].map((int value) {
+      items: courseCountDropdown.map((int value) {
         return DropdownMenuItem<int>(
           value: value,
           child: Text(value.toString()),
@@ -418,6 +344,13 @@ class _HomePageState extends State<HomePage> {
         setState(() {
           courseCount = newValue!;
           log(courseCount.toString());
+          if (selectedCourse.length < courseCount) {
+            selectedCourse.addAll(List<String?>.filled(
+                courseCount - selectedCourse.length, null));
+          } else if (selectedCourse.length > courseCount) {
+            selectedCourse.removeRange(courseCount, selectedCourse.length);
+          }
+          log(selectedCourse.length.toString());
         });
       },
     );
