@@ -161,20 +161,32 @@ class _HomePageState extends State<HomePage> {
         //bottomNavigationBar: BottomMenu(),
         floatingActionButton: ElevatedButton(
           onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const CourseSettingsPage(),
-              ),
-            );
+            navigateToCourseSetting(context);
           },
           child: const Icon(Icons.settings),
         ));
   }
 
-  void navigateToResults() {
-    //List<String> selectedCourseNames = setCourseNamesForResultPage();
+  Future<void> navigateToCourseSetting(BuildContext context) async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => CourseSettingsPage()),
+    );
 
+    // After coming back, refresh the course list
+    if (result == true) {
+      await loadCourseNames();
+      //add following two lines to avoid error occur when delete a course in setting page, then go back to home page
+      selectedCourse.fillRange(0, selectedCourse.length, null);
+      courseCount = 2; // This function will reload course list
+
+      date.clear();
+      fromTimeController.clear();
+      toTimeController.clear();
+    }
+  }
+
+  void navigateToResults() {
     if (!selectedCourse.contains(null) &&
         selectedDate != null &&
         timePeriod['fromTime'] != null &&

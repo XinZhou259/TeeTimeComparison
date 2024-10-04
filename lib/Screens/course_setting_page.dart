@@ -30,19 +30,36 @@ class _CourseSettingsPageState extends State<CourseSettingsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: const MyAppBar(),
+        //appBar: const MyAppBar(),
+        appBar: AppBar(
+          title: const Center(
+              child: Text('Courses Settings',
+                  style: TextStyle(
+                      fontSize: 30, color: Color.fromARGB(255, 55, 62, 12)))),
+          backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+          leading: IconButton(
+            icon: Icon(Icons.arrow_back),
+            onPressed: () {
+              // When going back, pass true to indicate that the list should refresh
+              Navigator.pop(context, true);
+            },
+          ),
+        ),
         body: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(20),
             child: Column(
               //crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Add your courses preference',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color.fromARGB(255, 55, 62, 12)),
+                  'Add your courses preference here',
+                  style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Color.fromARGB(255, 55, 62, 12)),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 10),
                 Table(
                   border: TableBorder.all(),
                   columnWidths: const {
