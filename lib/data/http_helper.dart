@@ -4,9 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:teetime_price_compare/models/course.dart';
 import 'package:teetime_price_compare/models/teetime.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class HttpHelper {
-  final String domain = "localhost:7190";
+  //final String domain = "localhost:7190";
+  final String domain;
+
+  HttpHelper() : domain = dotenv.env['API_URL']!;
 
   Future<List<Course>> getCourses() async {
     final String courseUrl = "https://$domain/courses";

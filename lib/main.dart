@@ -1,8 +1,10 @@
 // Add this line to import the 'dart:io' package
 import 'package:flutter/material.dart';
 import 'package:teetime_price_compare/Screens/home_page.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-void main() {
+void main() async {
+  await dotenv.load(fileName: ".env");
   runApp(const MyApp());
 }
 
