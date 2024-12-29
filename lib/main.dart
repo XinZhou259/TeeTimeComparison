@@ -1,8 +1,6 @@
-import 'dart:io'; // Add this line to import the 'dart:io' package
+// Add this line to import the 'dart:io' package
 import 'package:flutter/material.dart';
-import 'package:teetime_price_compare/Screens/course_setting_page.dart';
 import 'package:teetime_price_compare/Screens/home_page.dart';
-import 'package:webview_flutter/webview_flutter.dart';
 
 void main() {
   runApp(const MyApp());
